@@ -5,8 +5,8 @@ resources:
   - ../../base
 images:
   - name: api
-    newName: api
-    newTag: initial
+    newName: ghcr.io/mdondor/plateforme-devops
+    newTag: 26d7c44a
 replicas:
   - name: api
     count: 2
