@@ -1,0 +1,49 @@
+name: pipeline
+
+# QUAND le pipeline se déclenche :
+on:
+  push:
+    branches: [main]
+    paths: ["app/**"]        # UNIQUEMENT si un fichier de app/ change
+                             # → évite la boucle infinie (le pipeline, lui, ne touche que deploy/)
+
+# CE QUE le token du pipeline a le droit de faire :
+permissions:
+  contents: write            # pousser le commit du nouveau tag dans le dépôt
+  packages: write            # pousser l'image dans ghcr.io (registry de GitHub)
+
+jobs:
+  construire-et-deployer:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Récupérer le code du dépôt dans le runner
+      - uses: actions/checkout@v4
+
+      # 2. Calculer le tag (8 premiers caractères du commit) et le nom de l'image (en minuscules)
+      - name: Calculer le tag et le nom de l'image
+        run: |
+          echo "TAG=${GITHUB_SHA::8}" >> "$GITHUB_ENV"
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      # 3. S'authentifier auprès de ghcr.io avec le token fourni automatiquement par GitHub
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 4. Construire l'image depuis app/ et la pousser sur ghcr.io
+      - name: Construire et pousser l'image
+        run: |
+          docker build --build-arg VERSION=$TAG -t $IMAGE:$TAG app
+          docker push $IMAGE:$TAG
+
+      # 5. Écrire le nouveau tag dans l'overlay dev, puis commiter/pousser en tant que pipeline-ci
+      - name: Ecrire le nouveau tag dans git
+        run: |
+          cd deploy/overlays/dev
+          kustomize edit set image api=$IMAGE:$TAG
+          git config user.name pipeline-ci
+          git config user.email pipeline-ci@users.noreply.github.com
+          git commit -am "Deploie l'image $TAG en dev"
+          git push
