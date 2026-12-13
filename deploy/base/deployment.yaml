@@ -18,6 +18,11 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+          # Jeton applicatif fourni par le SealedSecret api-secret ; optionnel car absent en prod
+          envFrom:
+            - secretRef:
+                name: api-secret
+                optional: true
           readinessProbe:
             httpGet:
               path: /healthz
