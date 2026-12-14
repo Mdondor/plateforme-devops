@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: plateforme
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Mdondor/plateforme-devops.git
+    targetRevision: main
+    path: deploy/plateforme
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: supervision
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # Les objets Prometheus/Grafana peuvent manquer au 1er passage : ArgoCD réessaie
+      - SkipDryRunOnMissingResource=true
