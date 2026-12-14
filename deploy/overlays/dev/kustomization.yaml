@@ -7,4 +7,4 @@ resources:
 images:
 - name: api
   newName: ghcr.io/mdondor/plateforme-devops
-  newTag: 26d7c44a
+  newTag: c2c250fb
