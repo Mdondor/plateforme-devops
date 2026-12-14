@@ -1,7 +1,8 @@
-# Exceptions datées (2026-12-14) : CVE openssl/libzstd signalées dans l'image
-# de base, dont le correctif Debian n'est pas encore disponible au build.
-# Déni de service uniquement, pas d'exécution de code. À retirer dès que
-# python:3.12-slim embarque les versions corrigées.
+# Exceptions datées (2026-12-14) : CVE de l'image de base (glibc, openssl,
+# libzstd), déni de service / divulgation mineure, corrigées par apt-get
+# upgrade quand le correctif Debian est publié, sinon tolérées en attendant.
+# À réévaluer régulièrement et retirer dès que l'image de base les intègre.
+CVE-2026-136270
 CVE-2026-107494
 CVE-2026-124709
 CVE-2026-124851

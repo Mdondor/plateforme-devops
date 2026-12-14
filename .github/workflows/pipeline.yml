@@ -6,6 +6,7 @@ on:
     paths:
       - "app/**"
       - ".github/workflows/**"
+      - ".trivyignore"
 
 permissions:
   contents: write
@@ -34,12 +35,13 @@ jobs:
       # Garde-fou : une image avec une faille grave et corrigeable ne part pas en registry
       - name: Scanner l'image (bloquant)
         uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          TRIVY_IGNOREFILE: .trivyignore
         with:
           image-ref: ${{ env.IMAGE }}:${{ env.TAG }}
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-          trivyignores: .trivyignore
 
       - name: Pousser l'image
         run: docker push $IMAGE:$TAG
